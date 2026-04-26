@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>城市基因测试</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei",sans-serif;background:#fff8f0;min-height:100vh;display:flex;justify-content:center;align-items:flex-start;padding:20px 12px 40px}
+#app{max-width:420px;width:100%}
+.screen-hidden{display:none!important}
+.home{text-align:center;padding-top:60px}
+.logo{width:80px;height:80px;background:#ff7e36;border-radius:50%;margin:0 auto 24px;display:flex;align-items:center;justify-content:center;font-size:36px;box-shadow:0 8px 24px rgba(255,126,54,.35)}
+.home h1{font-size:36px;font-weight:800;color:#1a1a2e;letter-spacing:-1px}
+.sub{font-size:16px;color:#ff7e36;font-weight:600;margin:8px 0 20px}
+.desc{font-size:15px;color:#666;line-height:1.6;max-width:300px;margin:0 auto}
+.btn-start{background:#ff7e36;color:#fff;border:none;border-radius:100px;padding:16px 60px;font-size:18px;font-weight:700;margin-top:40px;cursor:pointer;box-shadow:0 4px 16px rgba(255,126,54,.4);transition:all .2s}
+.btn-start:active{transform:scale(.96)}
+.home .footer{font-size:12px;color:#aaa;margin-top:50px}
+
+/* 模式选择 */
+.mode-select{display:flex;gap:12px;margin:30px auto 0;max-width:340px}
+.mode-btn{flex:1;padding:18px 12px;border-radius:16px;border:2px solid #e8ddd0;background:#fff;cursor:pointer;text-align:center;transition:all .2s}
+.mode-btn:active{transform:scale(.95)}
+.mode-btn.active{border-color:#ff7e36;background:#fff0e0}
+.mode-btn .icon{font-size:28px;margin-bottom:4px}
+.mode-btn .mode-name{font-size:15px;font-weight:700;color:#1a1a2e}
+.mode-btn .mode-desc{font-size:11px;color:#999;margin-top:2px}
+
+/* 进度条 */
+.progress-bar{height:4px;background:#f0e4d6;border-radius:4px;margin-bottom:16px;overflow:hidden}
+.progress-bar .fill{height:100%;background:#ff7e36;border-radius:4px;transition:width .4s ease}
+
+/* 控制栏 */
+.quiz-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.quiz-header .q-num{color:#ff7e36;font-size:13px;font-weight:700}
+.quiz-header .nav-btns{display:flex;gap:8px}
+.nav-btn{background:#f0e4d6;border:none;border-radius:100px;padding:6px 14px;font-size:12px;color:#666;cursor:pointer;transition:all .15s}
+.nav-btn:active{background:#e0d0c0}
+.nav-btn.skip{color:#ff7e36;background:#fff0e0}
+.nav-btn.skip:active{background:#ffe0c0}
+
+.question-card{background:#fff;border-radius:20px;padding:24px 20px 20px;box-shadow:0 2px 16px rgba(0,0,0,.04)}
+.q-text{font-size:18px;font-weight:700;color:#1a1a2e;line-height:1.5;margin-bottom:20px}
+.option{display:block;width:100%;padding:14px 18px;margin-bottom:10px;background:#fdf6ee;border:1.5px solid transparent;border-radius:14px;font-size:15px;color:#333;cursor:pointer;text-align:left;transition:all .15s;line-height:1.4}
+.option:active,.option.selected{background:#fff0e0;border-color:#ff7e36;color:#1a1a2e;font-weight:600}
+
+.result{background:#fff;border-radius:20px;padding:32px 20px;text-align:center;box-shadow:0 2px 16px rgba(0,0,0,.04);position:relative;overflow:hidden}
+.result::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,#ff7e36,#ffab73,#ff7e36)}
+.badge{font-size:13px;color:#ff7e36;font-weight:700;background:#fff0e0;display:inline-block;padding:4px 14px;border-radius:100px;margin-bottom:16px}
+.result h2{font-size:16px;color:#666;font-weight:400;margin-bottom:4px}
+.city-name{font-size:30px;font-weight:800;color:#1a1a2e;margin:8px 0 4px}
+.character{width:100px;height:120px;margin:0 auto 12px;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(135deg,#fff0e0,#fff8f0);border-radius:50px 50px 20px 20px;border:2px solid #ffe0c0}
+.character .head{width:40px;height:40px;border-radius:50%;background:#ff7e36;display:flex;align-items:center;justify-content:center;font-size:20px;color:#fff;font-weight:700;margin-bottom:4px}
+.character .body{width:50px;height:40px;border-radius:12px;background:#ffab73;display:flex;align-items:center;justify-content:center;font-size:22px}
+.desc-box{background:#fdf6ee;border-radius:14px;padding:18px;margin:20px 0;text-align:left;font-size:14px;line-height:1.8;color:#444}
+.tags{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:16px 0}
+.tag{background:#fdf0e0;color:#ff7e36;font-size:12px;font-weight:600;padding:4px 12px;border-radius:100px}
+.egg-area{background:linear-gradient(135deg,#fff0e0,#ffe8d0);border-radius:16px;padding:18px;margin:20px 0;text-align:center;animation:fadeIn .4s}
+.egg-icon{font-size:36px;margin-bottom:8px}
+.egg-text{font-size:14px;color:#d46a20;line-height:1.6}
+.btn-retest{background:#ff7e36;color:#fff;border:none;border-radius:100px;padding:14px 40px;font-size:16px;font-weight:700;margin-top:16px;cursor:pointer;box-shadow:0 4px 16px rgba(255,126,54,.3)}
+.btn-retest:active{transform:scale(.96)}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- 首页 -->
+<div id="homeScreen" class="home">
+  <div class="logo">🧬</div>
+  <h1>城市基因测试</h1>
+  <div class="sub">测测你骨子里藏着哪座城市的DNA</div>
+  <p class="desc">不问你从哪来，只测你骨子里是哪里的人</p>
+  <div class="mode-select">
+    <div class="mode-btn active" id="modeExpress" onclick="setMode('express')">
+      <div class="icon">⚡</div>
+      <div class="mode-name">极速版</div>
+      <div class="mode-desc">10题速测</div>
+    </div>
+    <div class="mode-btn" id="modePrecise" onclick="setMode('precise')">
+      <div class="icon">🔬</div>
+      <div class="mode-name">精确版</div>
+      <div class="mode-desc">30题精测</div>
+    </div>
+  </div>
+  <button class="btn-start" onclick="startTest()">开始测试</button>
+  <p class="footer">纯娱乐 · 无科学依据 · 图一乐</p>
+</div>
+
+<!-- 答题页 -->
+<div id="quizScreen" class="screen-hidden">
+  <div class="progress-bar"><div class="fill" id="progressFill" style="width:0%"></div></div>
+  <div class="quiz-header">
+    <span class="q-num" id="qNum">1 / 30</span>
+    <div class="nav-btns">
+      <button class="nav-btn" id="prevBtn" onclick="prevQuestion()" style="visibility:hidden">← 上一题</button>
+      <button class="nav-btn skip" id="skipBtn" onclick="skipQuestion()">跳过 →</button>
+    </div>
+  </div>
+  <div class="progress-wrap">
+    <div class="progress-bar"><div class="fill" id="progressFill" style="width:0%"></div></div>
+    <div class="progress-label"><span>答题中</span><span id="progressPct">0%</span></div>
+  </div>
+  <div class="question-card" id="questionCard"></div>
+</div>
+
+<!-- 结果页 -->
+<div id="resultScreen" class="screen-hidden">
+  <div class="result-wrap" id="resultArea"></div>
+</div>
+
+</div>
+<script>
+const PROVINCES = ["北京","天津","河北","山西","内蒙古","辽宁","吉林","黑龙江","上海","江苏","浙江","安徽","福建","江西","山东","河南","湖北","湖南","广东","广西","海南","重庆","四川","贵州","云南","西藏","陕西","甘肃","青海","宁夏","新疆","香港","澳门"];
+const DATA = {
+  "北京":{tag:"大气局气",emoji:"🏯",symbol:"京",chrHead:"👑",chrBody:"🏯",chrText:"首都气派",desc:["你说话自带「您」字，急了也真刚。","你对朋友仗义、对生活讲究、对工作较真。","你在哪都能跟人聊起来，social技能点满。","天塌下来你都觉得能扛住。"],egg:{icon:"🚇",text:"🚇 北京地铁早高峰——你的日常生存挑战。能在1号线站着睡着的人，都是狠人。"}},
+  "天津":{tag:"嘴皮子王者",emoji:"🎭",symbol:"津",chrHead:"🎤",chrBody:"🎪",chrText:"哏都",desc:["你说话自带相声BGM，张嘴就能把人逗乐。","天大的事到你嘴里都成了段子。","生活最重要的就是乐呵——你是朋友圈气氛组担当。"],egg:{icon:"🎭",text:"🎭 「嘛钱不钱的，乐呵乐呵得了」——你家的家训被郭德纲说了出去。"}},
+  "河北":{tag:"低调护航",emoji:"🏗️",symbol:"冀",chrHead:"🔧",chrBody:"🏗️",chrText:"京畿",desc:["你默默无闻却不可或缺，是所有人的后盾。","你不争不抢，但干活最踏实。","你离热闹最近，但总在幕后付出。"],egg:{icon:"🏛️",text:"🏛️ 燕赵自古多慷慨之士。你的沉稳，是这片土地给你的底气。"}},
+  "山西":{tag:"醋坛底蕴",emoji:"🍶",symbol:"晋",chrHead:"🏛️",chrBody:"🍜",chrText:"表里山河",desc:["你吃什么都想来点醋，这不是习惯，是信仰。","你性格沉稳、办事靠谱，朋友有事第一个找你。","你觉得老建筑比新大楼好看一万倍。"],egg:{icon:"🏯",text:"🏯 山西老陈醋，越陈越香。你也一样——越相处越有味道。"}},
+  "内蒙古":{tag:"草原心胸",emoji:"🐏",symbol:"蒙",chrHead:"🌿",chrBody:"🐎",chrText:"天苍苍",desc:["你心胸开阔得像大草原，装得下所有事。","你招待朋友的标配：吃肉，吃肉，吃肉。","你直爽、不拐弯，觉得最大的幸福就是自由。"],egg:{icon:"🌿",text:"🌿 「天苍苍，野茫茫，风吹草低见牛羊」<br>你的灵魂在草原上自由奔跑。"}},
+  "辽宁":{tag:"老铁豪爽",emoji:"🦅",symbol:"辽",chrHead:"💪",chrBody:"🍺",chrText:"纯爷们",desc:["你说话自带东北buff，感染力拉满。","你对朋友的定义：一起撸串喝酒的才叫朋友。","性格豪爽办事利索，一上车就要骂两句司机。"],egg:{icon:"🥟",text:"💪 老铁，整挺好！你骨子里的大碴子味藏都藏不住。"}},
+  "吉林":{tag:"白山松水",emoji:"⛷️",symbol:"吉",chrHead:"❄️",chrBody:"🏔️",chrText:"长白",desc:["你性格内敛，但熟了之后话比谁都多。","你骨子里有东北人的热情，但多了一份安静。","你最爱冬天，因为雪景会让你忘记所有烦恼。"],egg:{icon:"❄️",text:"❄️ 长白山的雪，落下来是风景，化开了是生活。你懂这种浪漫。"}},
+  "黑龙江":{tag:"冰城硬核",emoji:"🥶",symbol:"黑",chrHead:"⛄",chrBody:"⛸️",chrText:"东北之北",desc:["你最不怕的就是冷——零下三十度也能出门撸串。","你性格豪爽到有点粗糙，但心细得很。","你觉得外地朋友最神奇的问题是「你们冬天怎么上厕所」。"],egg:{icon:"🎡",text:"🎡 哈尔滨冰雪大世界——你站在冰雕前自拍的样子，就是对冬天最大的尊重。"}},
+  "上海":{tag:"精致主理人",emoji:"🥂",symbol:"沪",chrHead:"☕",chrBody:"🏙️",chrText:"魔都",desc:["你的信条：可以没钱，但不能不精致。","每个月总有几天想去武康路晃一晃。","你对「生活方式」四个字有非凡的执着。"],egg:{icon:"☕",text:"☕ 本月咖啡账单：¥1,280<br>主理人认证：拿铁拉花+拍照+发圈=完美的周日。"}},
+  "江苏":{tag:"温润如玉",emoji:"🎋",symbol:"苏",chrHead:"🏮",chrBody:"🏛️",chrText:"金陵",desc:["你性格温吞、不急不躁，天大的事先吃完再说。","你走在梧桐树下感觉自己自带民国滤镜。","你外表文艺，内里其实是个隐藏吃货。"],egg:{icon:"🌳",text:"🌳 梧桐树下走一走，活到九十九。你慢悠悠的性子，像极了这座六朝古都。"}},
+  "浙江":{tag:"山水弄潮",emoji:"🌿",symbol:"浙",chrHead:"🌊",chrBody:"💻",chrText:"互联网魂",desc:["你一边文艺一边搞钱，灵魂分裂但自洽。","你对西湖有执念，对KPI更有执念。","你骨子里是个诗人，只是被工作群消息封印了。"],egg:{icon:"☔",text:"🌧️ 「江南忆，最忆是杭州」<br>但你的日常：雨雨雨晴雨雨雨加班雨雨雨。"}},
+  "安徽":{tag:"硬核书卷",emoji:"⛰️",symbol:"皖",chrHead:"📚",chrBody:"🏔️",chrText:"徽州",desc:["你朴实的外表下藏着一股狠劲——能读书能吃苦。","你做事踏实、不浮躁，认定的事一定会干成。","你觉得黄山归来不看岳，其他地方都不如老家。"],egg:{icon:"🏔️",text:"🏔️ 五岳归来不看山，黄山归来不看岳。<br>你骨子里的傲气，像极了黄山的松。"}},
+  "福建":{tag:"爱拼会赢",emoji:"🌊",symbol:"闽",chrHead:"🍵",chrBody:"🚢",chrText:"闽南魂",desc:["你信奉「爱拼才会赢」，骨子里有乘风破浪的基因。","你一边喝茶一边谈生意，看起来慢悠悠其实心里门儿清。","你对「家」的执念很深，走再远也要回去。"],egg:{icon:"🫖",text:"🫖 「一片树叶落入水中，改变了水的味道」<br>你的人生，也像一杯功夫茶——慢慢泡才有味。"}},
+  "江西":{tag:"才子低调",emoji:"🏛️",symbol:"赣",chrHead:"📜",chrBody:"🏯",chrText:"文章节义",desc:["你博学但不爱炫耀，肚子里有货但懒得说。","你对吃辣的执着不亚于湖南人，只是你没说。","你身上有股古代书生的倔强——认死理，但讲道理。"],egg:{icon:"🌶️",text:"🌶️ 江西人吃辣，是骨子里的。你的辣，不在嘴上，在心里。"}},
+  "山东":{tag:"好客豪情",emoji:"🍺",symbol:"鲁",chrHead:"🥇",chrBody:"🍺",chrText:"好客山东",desc:["你热情好客，朋友来了必须喝倒。","你骨子里有种实在劲儿，不玩虚的。","你觉得自己代表了北方人的最高礼仪标准。"],egg:{icon:"🍺",text:"🍺 「感情深，一口闷」<br>你端起酒杯的样子，就是山东人的名片。"}},
+  "河南":{tag:"中原韧性",emoji:"🚂",symbol:"豫",chrHead:"🏛️",chrBody:"🌾",chrText:"天地之中",desc:["你骨子里有河南人的韧劲儿，啥困难都能扛。","你性格靠谱，是朋友眼中的中流砥柱。","你对故乡的感情：一边吐槽一边深爱。"],egg:{icon:"🏛️",text:"🏛️ 「一部河南史，半部中国史」——你的厚重感，藏都藏不住。"}},
+  "湖北":{tag:"不服周之魂",emoji:"🏗️",symbol:"鄂",chrHead:"🔥",chrBody:"🌉",chrText:"九省通衢",desc:["你性格硬核，凡事靠自己，不矫情。","你在武汉街头走一走，就觉得自己变野了。","你早上可以吃热干面，中午可以，晚上还可以。"],egg:{icon:"🌉",text:"🌉 「武汉每天不一样」<br>你的生活节奏：过早-上班-加班-宵夜-睡觉。"}},
+  "湖南":{tag:"天生领袖",emoji:"🌶️",symbol:"湘",chrHead:"🔥",chrBody:"🎤",chrText:"敢为人先",desc:["你天生就有一种「我来」的气场，遇事第一个站出来。","敢说敢做，辣得很有个性，从不藏着掖着。","你身上有种让人信服的气质——天生的领袖。"],egg:{icon:"🔥",text:"「吃得苦，霸得蛮，耐得烦」<br>你骨子里的领袖气场，藏都藏不住。"}},
+  "广东":{tag:"低调食神",emoji:"🥟",symbol:"粤",chrHead:"🫖",chrBody:"🥟",chrText:"食在广东",desc:["你衡量城市好坏的标准是：早茶好不好吃。","你的钱包可能不鼓，但你的胃永远富足。","你口头禅：得闲饮茶啦。"],egg:{icon:"🍵",text:"🍵 早茶菜单：虾饺、烧卖、凤爪、排骨、肠粉、叉烧包<br>「食在广州」不是一句空话。"}},
+  "广西":{tag:"山水野趣",emoji:"🛵",symbol:"桂",chrHead:"🛵",chrBody:"🍜",chrText:"嗦粉王者",desc:["你觉得最好的交通工具是电动车，哪儿都能去。","你性格很野，但特别重感情。","对外地朋友最常说：来啊，嗦粉去。"],egg:{icon:"🍜",text:"🍜 「宁可食无肉，不可无螺蛳粉」——没有一碗螺蛳粉解决不了的事。"}},
+  "海南":{tag:"神仙逍遥",emoji:"🏝️",symbol:"琼",chrHead:"🥥",chrBody:"🌴",chrText:"椰岛",desc:["你的人生节奏：慢慢来，比较快。","你出门标配：拖鞋、短裤、椰青。","你对「冷」没有概念，冬天是什么？"],egg:{icon:"🥥",text:"🥥 椰风海韵，你坐在海边发呆的样子，就是「逍遥」本人的模样。"}},
+  "重庆":{tag:"江湖侠客",emoji:"🌶️",symbol:"渝",chrHead:"🔥",chrBody:"🏙️",chrText:"8D魔幻",desc:["你指路从不说东南西北，只说上坡下坎。","你的性格像重庆火锅——越煮越有味道。","你以为地图上很近的地方，走起来要人命。"],egg:{icon:"🌆",text:"🚠 长江索道已发车——下一站，你的江湖。"}},
+  "四川":{tag:"安逸巴适",emoji:"🐼",symbol:"川",chrHead:"⛰️",chrBody:"🐼",chrText:"天府",desc:["你的人生哲学：可以卷，但没必要。","朋友约你出门吃饭，你最先问的是「排不排队」。","你理想生活：不加班的工作，一顿火锅，一只猫。"],egg:{icon:"🍲",text:"🔥 火锅菜单：毛肚、鹅肠、鸭血、酥肉、冰粉——你懂生活。"}},
+  "贵州":{tag:"山隐奇才",emoji:"⛰️",symbol:"黔",chrHead:"🎵",chrBody:"🏞️",chrText:"多彩贵州",desc:["你觉得最好的生活是藏在山里，谁也找不着。","你内敛但有自己丰富的内心世界。","你只关心今天吃的酸汤鱼好不好吃，别的都不急。"],egg:{icon:"🏞️",text:"🏞️ 贵州山水甲天下。你懂生活，生活也懂你。"}},
+  "云南":{tag:"彩云慢人",emoji:"🌸",symbol:"滇",chrHead:"🌺",chrBody:"☁️",chrText:"风花雪月",desc:["你住在一个不用空调的地方，对温度没概念。","你最爱说：等哪天嘛，不急。","你的慢节奏让外地人着急，但你觉得他们不懂。"],egg:{icon:"🌺",text:"🌸 「有一种蓝，叫云南蓝」<br>你在花市随手买一束花，就能开心一整天。"}},
+  "西藏":{tag:"心灵朝圣",emoji:"🏔️",symbol:"藏",chrHead:"🙏",chrBody:"🏔️",chrText:"离天最近",desc:["你有一种超然的气质，让人觉得你很有故事。","你对自由的理解是：想去哪就去哪。","你的灵魂比你的身体走得远。"],egg:{icon:"🙏",text:"🙏 转山转水转佛塔，不为修来世，只为途中与你相见。"}},
+  "陕西":{tag:"古都硬核",emoji:"🏛️",symbol:"陕",chrHead:"🏺",chrBody:"🍜",chrText:"三秦",desc:["你觉得历史书上写的都不如自家楼下挖出来的有趣。","你骨子里有西北人的豪爽，喝酒吃肉从不含糊。","你对外地朋友最爱说：来都来了，biangbiang面必须整一碗。"],egg:{icon:"🗿",text:"🗿 兵马俑看了都摇头：「这娃娃，比我还倔。」"}},
+  "甘肃":{tag:"河西硬汉",emoji:"🌄",symbol:"甘",chrHead:"🍜",chrBody:"🏜️",chrText:"丝路",desc:["你早上不来一碗牛肉面，一整天都不完整。","你性格像黄河水——看着平静，急了也猛。","你觉得兰州是全世界最好的城市，不接受反驳。"],egg:{icon:"🍜",text:"🍜 「一碗牛肉面，精神一整天」<br>您已在兰州牛肉面获得终身成就奖。"}},
+  "青海":{tag:"高原淡然",emoji:"🏔️",symbol:"青",chrHead:"🌊",chrBody:"🏔️",chrText:"青藏",desc:["你在离天最近的地方，性格也最通透。","你对名利看得很淡，但对自己在乎的事很认真。","你最喜欢的颜色是青海湖那种蓝。"],egg:{icon:"🌊",text:"🌊 青海湖的蓝，是天空掉下来的颜色。你的内心，也有一片这样的湖。"}},
+  "宁夏":{tag:"塞上江南",emoji:"🌾",symbol:"宁",chrHead:"🌅",chrBody:"🏜️",chrText:"塞上",desc:["你低调得像沙漠里的一颗草，但生命力极强。","你知足常乐，觉得日子过得去就行。","你对家乡的爱藏在每一口羊肉里。"],egg:{icon:"🐑",text:"🐑 贺兰山下，黄河岸边——你骨子里是塞上江南的一缕风。"}},
+  "新疆":{tag:"西域逍遥",emoji:"🐫",symbol:"新",chrHead:"🎵",chrBody:"🍢",chrText:"西域",desc:["你能吃能喝能歌能舞，性格像大盘鸡一样实在。","距离对你来说不是问题——出趟门也就几小时车程。","你身上有种辽阔感，自由奔放。"],egg:{icon:"🎵",text:"🎵 「掀起你的盖头来」<br>你有一颗自由奔放的西域之心。"}},
+  "香港":{tag:"速度王者",emoji:"🚇",symbol:"港",chrHead:"⏰",chrBody:"🚃",chrText:"东方之珠",desc:["你走路快、说话快、吃饭快、做决定也快。","你觉得「唔得闲」是人生常态。","你嘴上说顶不住，身体还在拼命往前冲。"],egg:{icon:"🚃",text:"🚃 香港地，贵人忙。你的日常节奏：嗒嗒嗒嗒嗒——停不下来。"}},
+  "澳门":{tag:"悠然玩家",emoji:"🎰",symbol:"澳",chrHead:"🥧",chrBody:"🎲",chrText:"中西合璧",desc:["你抱持「来都来了」的心态过人生。","输赢不重要，开心就好。","你对美食有追求，对生活有期待。"],egg:{icon:"🥧",text:"🥧 葡挞+奶茶+闲逛=完美下午。人生如赌场，下一块葡挞永远最好吃。"}},
+  };
+
+const QS = [
+  {text:"周末早晨醒来，你最先想到的是？",opts:["再睡个回笼觉，不到中午不起床","打开手机刷一圈，看看世界发生了什么","约朋友出去吃顿好的","躺着思考人生，然后不知不觉又睡着了"]},
+  {text:"朋友临时喊你出门，你第一反应是？",opts:["好！马上到——然后磨蹭一小时","先问去哪、几个人、吃啥，再做决定","好累……但还是去了","已经在换衣服了，5分钟楼下见"]},
+  {text:"去旅行你最看重什么？",opts:["吃的！没美食的旅行等于没去","风景和氛围，能出片最重要","人少安静，最好没人能找到我","当地的夜生活和当地人怎么玩"]},
+  {text:"领导让你加班，你内心真实想法是？",opts:["好的好的……（内心：毁灭吧赶紧的）","加呗，反正回家也没事干","凭什么？嘴上说好心里在骂人","可以，但加班费一分不能少"]},
+  {text:"你觉得人生最重要的是什么？",opts:["开心就好，其他都是浮云","搞钱，有钱才有自由","找到自己，活明白","和喜欢的人在一起就够了"]},
+  {text:"朋友失恋了找你倾诉，你会？",opts:["走，带TA吃顿好的，没有美食治愈不了的心","递一罐啤酒，坐着陪TA，不说话","带TA出去玩，蹦迪唱歌一条龙","发一堆语音安慰TA，附带200个表情包"]},
+  {text:"你理想的退休生活是什么样的？",opts:["开个小店，养只猫，天天晒太阳","环游世界，走到哪算哪","继续工作，闲不下来","回老家和发小一起养老"]},
+  {text:"被生活毒打之后你一般会？",opts:["吃一顿好的，没什么是一顿饭解决不了的","发条丧朋友圈然后又默默删掉","给自己打气：你可以的！继续干","找兄弟喝一顿，骂完世界继续过日子"]},
+  {text:"你手机相册里最多的是什么？",opts:["美食照片，深夜不敢打开的那种","风景照和自拍，每张都精修过","工作截图和文件，手机等于生产力工具","沙雕表情包，库存上千张"]},
+  {text:"收到一笔意外之财，你的第一反应是？",opts:["立刻约朋友花光，及时行乐","存起来，为以后做打算","给自己买一个一直舍不得买的东西","捐一部分，剩下的随意处置"]},
+  {text:"最能描述你性格的一句话是？",opts:["能躺着绝不坐着，能坐着绝不站着","表面淡定，内心戏很多","冲动直接，想到什么说什么","沉稳内敛，心里有数但不爱说"]},
+  {text:"如果给你一个超能力，你会选？",opts:["瞬间移动——不想在路上浪费时间","隐身——想去哪就去哪没人管","读心术——想知道别人在想什么","吃不胖——为了能肆无忌惮地吃"]},
+  {text:"以下哪种生活方式最吸引你？",opts:["节奏慢、烟火气足、安逸自在","精致、有格调、随时能喝到好咖啡","有冲劲、有机会、每天都在进步","自由、随性、想去哪就去哪"]},
+  {text:"朋友对你的评价最接近哪个？",opts:["靠谱，有事找TA准没错","幽默，有TA在永远不会冷场","精致，生活很有品味","随性，跟TA在一起很放松"]},
+  {text:"你最想养什么宠物？",opts:["猫——安静独立不用遛","狗——忠诚热闹能陪你出门","熊猫——但其实你只想当熊猫","不养——自己都养不活还养宠物"]},
+  {text:"你最喜欢的天气是？",opts:["大晴天，阳光灿烂心情好","下雨天，窝在家里听雨声","下雪天，白茫茫一片真干净","微风的阴天，不冷不热刚刚好"]},
+  {text:"遇到一个棘手的问题你会怎么处理？",opts:["先吃顿好的，吃饱了脑子才转得动","一个人闷头想办法，不解决不睡觉","找朋友商量，集思广益","先放着不管，等它自己解决"]},
+  {text:"你对「家」的定义更接近？",opts:["有烟火气的地方，厨房要热闹","一个安静整洁的独处空间","哪里能躺平哪里就是家","有朋友在的地方就是家"]},
+  {text:"你觉得最能代表你的颜色是？",opts:["橙色——温暖、有活力、接地气","蓝色——深沉、自由、爱思考","红色——热烈、直接、敢爱敢恨","绿色——自然、舒服、不争不抢"]},
+  {text:"如果周末完全由你安排，你会怎么过？",opts:["睡到自然醒→吃顿好的→躺着→继续睡","上午咖啡馆看书，下午看展，晚上小酌","约朋友出来玩，吃饭喝酒聊大天","一个人出去走走，随意逛逛放空自己"]},
+
+
+// ===== 极速版用前5题的SCORES，精确版用全部20题 =====,
+  {text:"排队排了很久你第一反应是？",opts:["来都来了，排都排了，认了","看看能不能插个队或换个队","玩手机打发时间，无聊但能忍","转身就走，什么玩意儿不值得等"]},
+  {text:"和朋友闹矛盾了你会？",opts:["冷处理，等对方先开口","找共同的朋友当中间人","直接说清楚，不隔夜","发条朋友圈含沙射影"]},
+  {text:"你对社交媒体的态度是？",opts:["日常发，什么鸡毛蒜皮都往上传","偶尔发，重要时刻才记录","基本潜水，只看不发","关了通知，想起来了才看看"]},
+  {text:"你买东西的决策方式？",opts:["看中就买，消费一时爽","货比三家，有优惠才下手","先放购物车，过两天冷静了再说","问问朋友意见再决定"]},
+  {text:"深夜睡不着的时候你在想什么？",opts:["复盘今天说错的话做错的事","刷手机刷到手酸才闭眼","畅想未来的美好生活","饿了……点个外卖吧"]},
+  {text:"遇到看不顺眼的事你会？",opts:["忍了算了，多一事不如少一事","直接开怼，谁怕谁","阴阳怪气发条朋友圈","跟好朋友吐槽一顿算了"]},
+  {text:"你更喜欢什么样的聚会？",opts:["三五好友喝点小酒聊到深夜","一大群人热热闹闹火锅撸串","两个人安静吃顿饭聊聊天","一个人最舒服，聚会太累"]},
+  {text:"你觉得最能代表你人生的词是？",opts:["折腾——永远在尝试新东西","安稳——平平淡淡才是真","随缘——来什么接什么","硬扛——再难也撑着"]},
+  {text:"收到不喜欢的人的消息你会？",opts:["秒回但敷衍，尽快结束对话","已读不回，假装没看到","晾一会儿再回，显得不那么在意","直接说：不好意思我在忙"]},
+  {text:"你相信命运吗？",opts:["信，很多事情都是注定的","不信，人定胜天全靠自己","半信半疑，好的信差的不信","没想过，过好当下就行"]}
+];
+
+const SCORES = [
+  [{川:2,滇:3,贵:2,藏:1},{粤:1,沪:2,京:1,浙:1},{湘:2,渝:2,陕:2,辽:2},{闽:1,赣:1,琼:2,云:2}],
+  [{渝:2,湘:2,辽:2,黑:2},{粤:2,苏:2,闽:2,滇:2},{沪:1,京:1,浙:1,粤:1},{鄂:2,陕:2,甘:2,鲁:2}],
+  [{川:3,粤:3,渝:2,湘:2,陕:2,桂:2},{闽:2,浙:2,滇:2,琼:3,台:2},{藏:2,贵:2,云:2,青:2},{湘:3,川:2,渝:2,鄂:2,港:2}],
+  [{川:1,云:1,贵:1,闽:1},{粤:1,沪:2,京:2,浙:2,港:2,苏:1},{渝:2,鄂:2,辽:2,陕:2},{沪:1,粤:2,苏:1,澳:2}],
+  [{琼:3,川:2,云:2,湘:2},{粤:2,沪:3,京:2,浙:2,港:3,闽:2},{藏:2,云:2,台:2,闽:1},{川:2,鲁:2,苏:2,云:2,苏:2}],
+  [{川:3,渝:2,粤:2,陕:2,湘:2},{鲁:2,辽:2,甘:2,藏:2,黑:2},{湘:3,津:2,鄂:2,港:2,辽:2},{闽:1,浙:1,台:2,苏:1,赣:1}],
+  [{云:3,川:2,滇:2,闽:2,苏:2,贵:2},{藏:2,琼:2,新:2,青:2,鲁:2},{粤:2,沪:2,京:1,浙:1},{辽:3,陕:2,甘:2,豫:2,晋:2,鲁:2}],
+  [{川:3,粤:2,渝:2,湘:2,桂:2},{闽:1,浙:2,苏:2,台:2,沪:1},{粤:2,京:2,沪:1,鄂:2,冀:2,港:2},{辽:3,渝:2,陕:2,甘:2,鲁:2,黑:2}],
+  [{川:2,粤:3,渝:2,陕:2,湘:2,桂:2},{闽:2,浙:2,沪:2,台:2,苏:2,云:1},{粤:2,京:2,沪:1,浙:1,港:2},{津:3,辽:2,湘:2,鄂:1,黑:2}],
+  [{湘:3,川:2,渝:2,辽:2,陕:2,琼:2},{粤:2,京:2,沪:2,港:2,冀:2},{沪:2,浙:2,闽:2,台:2,苏:2},{藏:3,云:2,贵:2,青:2,闽:1}],
+  [{川:3,云:2,贵:2,闽:2,琼:2},{闽:2,苏:2,台:2,浙:1,沪:1},{渝:3,鄂:2,辽:2,陕:2,津:3},{晋:2,豫:2,苏:2,冀:2,皖:2}],
+  [{滇:3,藏:2,川:1,渝:2,贵:2},{沪:2,浙:2,闽:2,台:2,苏:2,津:1},{粤:2,京:2,沪:1,浙:1,港:2},{云:2,琼:2,桂:2,贵:2,藏:1}],
+  [{沪:3,浙:2,闽:2,台:2,苏:2,粤:1},{川:1,云:1,贵:1,闽:1,赣:1},{粤:2,京:3,沪:1,浙:1,港:2},{粤:3,川:2,湘:2,陕:2,渝:2,桂:3}],
+  [{川:3,云:2,滇:2,闽:2,苏:2},{湘:3,川:2,渝:2,陕:2,湘:2},{云:3,藏:2,贵:2,青:2},{鄂:2,赣:2,藏:2,青:2}],
+  [{津:3,辽:2,湘:2,鄂:1,黑:1},{晋:2,冀:3,豫:2,皖:2,苏:1},{沪:3,浙:2,闽:2,台:2,苏:3},{川:2,云:3,滇:2,琼:2,贵:2}],
+  [{川:2,闽:2,云:2,苏:2,台:2},{京:1,渝:1,鄂:1,辽:2,甘:1,黑:1},{川:3,渝:2},{粤:2,京:2,沪:2,港:2,浙:2}],
+  [{琼:3,粤:2,滇:2,鲁:2,闽:1},{浙:2,苏:3,台:2,闽:1,沪:1},{辽:3,京:2,甘:1,黑:2,新:2},{川:2,云:2,滇:2,闽:2,桂:2}],
+  [{川:2,粤:2,渝:2,湘:2,桂:2},{粤:2,京:2,港:2,鄂:2,冀:2},{辽:2,陕:2,津:2,鲁:2,豫:2,晋:2},{云:3,滇:2,闽:2,琼:2,贵:2}],
+  [{川:2,粤:3,渝:2,陕:2,湘:2,桂:2},{沪:2,浙:2,闽:2,台:2,苏:3},{云:3,滇:2,琼:2,贵:2,闽:2},{辽:3,湘:2,津:2,鄂:2,鲁:2,黑:2}],
+  [{粤:1,沪:2,浙:2,闽:2,苏:2,台:2},{鲁:2,藏:2,琼:2,青:2,闽:1},{渝:2,湘:2,辽:2,鄂:2,陕:2,黑:2},{川:2,云:2,贵:2,桂:2,赣:2}],
+  [{粤:2,川:2,湘:2,渝:2,鄂:2},{藏:1,川:1,云:1,贵:1},{粤:2,沪:2,浙:1,闽:1,苏:1},{津:3,辽:2,陕:2,鲁:2,黑:2,甘:2}],
+  [{京:2,鲁:2,豫:2,冀:2,苏:2},{沪:1,浙:1,闽:1,港:1,粤:1},{渝:3,湘:3,鄂:2,陕:2,黑:2,辽:2},{闽:1,浙:1,台:2,沪:1,苏:1}],
+  [{川:2,滇:2,闽:2,云:2},{粤:2,沪:2,京:1,浙:1,港:2},{云:1,黔:1,贵:1,赣:1,皖:1},{鄂:2,湘:2,渝:2,辽:2,黑:2}],
+  [{川:1,云:2,滇:2,琼:2,贵:1},{粤:2,沪:3,京:2,浙:2,港:2},{湘:2,闽:2,苏:2,渝:2},{鄂:2,陕:2,津:2,辽:1}],
+  [{川:3,云:2,滇:2,琼:2,闽:1},{粤:1,沪:2,京:2,浙:2,港:2},{津:3,辽:2,湘:2,鄂:2,黑:2},{京:2,鲁:2,陕:2,豫:2,晋:1}],
+  [{川:1,云:2,滇:2,闽:2,贵:1},{京:3,鲁:2,陕:2,津:2,冀:2,豫:2},{湘:2,闽:2,浙:2,苏:2,沪:1},{藏:2,云:2,琼:2,青:2,川:1}],
+  [{粤:3,川:3,渝:2,湘:2,桂:2},{晋:2,豫:2,冀:2,苏:2,鲁:2},{闽:2,浙:2,苏:1,沪:1},{藏:2,云:2,琼:2,贵:2,赣:1}],
+  [{湘:2,川:2,渝:3,鄂:2,陕:2},{鲁:2,冀:2,豫:2,晋:2,皖:2},{闽:1,云:2,滇:2,琼:2},{京:2,粤:2,沪:2,辽:2,黑:2}],
+  [{粤:1,沪:1,京:2,辽:2,黑:2,陕:2},{川:3,云:2,滇:2,闽:1},{津:2,鄂:2,湘:2,渝:2,鲁:2},{粤:2,京:2,沪:2,港:2,浙:2}],
+  [{藏:2,云:2,琼:2,青:2,闽:1,黔:1},{京:2,鲁:2,陕:2,豫:2,津:2,冀:2},{川:2,云:2,滇:2,闽:2},{晋:2,冀:2,豫:2,皖:2,鲁:1}]
+];
+const nameMap = {"川":"四川","滇":"云南","贵":"贵州","藏":"西藏","粤":"广东","沪":"上海","京":"北京","浙":"浙江","湘":"湖南","渝":"重庆","陕":"陕西","辽":"辽宁","黑":"黑龙江","闽":"福建","赣":"江西","琼":"海南","鄂":"湖北","甘":"甘肃","鲁":"山东","苏":"江苏","津":"天津","冀":"河北","晋":"山西","皖":"安徽","桂":"广西","豫":"河南","青":"青海","新":"新疆","台":"台湾","港":"香港","澳":"澳门","深":"广东","宁":"宁夏","蒙":"内蒙古","陇":"甘肃","云":"云南"};
+const EXPRESS_TOTAL = 10; // 极速版做前10题
+
+let testMode = 'express'; // 'express' | 'precise'
+let totalQ = EXPRESS_TOTAL;
+let answers = {};
+let currentQ = 0;
+
+function setMode(m) {
+  testMode = m;
+  document.querySelectorAll('.mode-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById(m==='express'?'modeExpress':'modePrecise').classList.add('active');
+}
+
+function startTest() {
+  answers = {};
+  currentQ = 0;
+  totalQ = testMode === 'express' ? EXPRESS_TOTAL : QS.length;
+  document.getElementById('homeScreen').classList.add('screen-hidden');
+  document.getElementById('resultScreen').classList.add('screen-hidden');
+  document.getElementById('quizScreen').classList.remove('screen-hidden');
+  showQuestion();
+}
+
+function showQuestion() {
+  const q = QS[currentQ];
+  const card = document.getElementById('questionCard');
+  const pct = (currentQ+1) / totalQ * 100;
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('qNum').textContent = (currentQ+1) + ' / ' + totalQ;
+  document.getElementById('progressPct').textContent = Math.round(pct) + '%';
+  
+  // 上一题按钮
+  const prevBtn = document.getElementById('prevBtn');
+  prevBtn.style.visibility = currentQ > 0 ? 'visible' : 'hidden';
+  
+  // 跳过按钮
+  const skipBtn = document.getElementById('skipBtn');
+  const hasAnswer = answers[currentQ] !== undefined;
+  skipBtn.textContent = hasAnswer ? '✓ 已选' : '跳过 →';
+  skipBtn.style.opacity = hasAnswer ? '0.6' : '1';
+  
+  let html = '<div class="q-text">' + q.text + '</div>';
+  q.opts.forEach((o, i) => {
+    const sel = answers[currentQ] === i ? ' selected' : '';
+    html += '<div class="option' + sel + '" onclick="selectOption(' + i + ')">' + o + '</div>';
+  });
+  card.innerHTML = html;
+}
+
+function selectOption(idx) {
+  answers[currentQ] = idx;
+  const opts = document.querySelectorAll('.option');
+  opts.forEach(el => el.classList.remove('selected'));
+  opts[idx].classList.add('selected');
+  document.getElementById('skipBtn').textContent = '✓ 已选';
+  document.getElementById('skipBtn').style.opacity = '0.6';
+  // 选中后自动跳到下一题
+  setTimeout(() => {
+    currentQ++;
+    if (currentQ < totalQ) {
+      showQuestion();
+    } else {
+      showResult();
+    }
+  }, 300);
+}
+
+function prevQuestion() {
+  if (currentQ > 0) { currentQ--; showQuestion(); }
+}
+
+function skipQuestion() {
+  if (answers[currentQ] !== undefined) {
+    // 已经有答案→清除
+    delete answers[currentQ];
+    showQuestion();
+    return;
+  }
+  // 跳过→下一题
+  currentQ++;
+  if (currentQ < totalQ) {
+    showQuestion();
+  } else {
+    showResult();
+  }
+}
+
+function showResult() {
+  document.getElementById('quizScreen').classList.add('screen-hidden');
+  document.getElementById('resultScreen').classList.remove('screen-hidden');
+  
+  let scores = {};
+  PROVINCES.forEach(p => scores[p] = 0);
+  
+  // 只统计回答过的题
+  for (let i = 0; i < totalQ; i++) {
+    if (answers[i] === undefined) continue; // 跳过未答
+    const optIdx = answers[i];
+    if (!SCORES[i] || !SCORES[i][optIdx]) continue;
+    Object.keys(SCORES[i][optIdx]).forEach(code => {
+      const fullName = nameMap[code] || code;
+      if (scores[fullName] !== undefined) scores[fullName] += SCORES[i][optIdx][code];
+    });
+  }
+  
+  // 总分最高的
+  let best = Object.keys(scores).reduce((a,b) => scores[a] > scores[b] ? a : b);
+  let city = DATA[best] ? DATA[best] : DATA['四川'];
+  let answered = Object.keys(answers).length;
+  
+  document.getElementById('resultArea').innerHTML =
+    '<div class="result-wrap"><div class="result">' +
+    '<div class="badge">🧬 城市基因检测报告</div>' +
+    '<h2>你藏着一颗</h2>' +
+    '<div class="city-name">' + city.emoji + '<br>' + best + '</div>' +
+    '<div class="character"><div class="head">' + city.chrHead + '</div><div class="body">' + city.chrBody + '</div><div style="font-size:11px;color:#d46a20;font-weight:700;margin-top:6px">' + city.chrText + '</div></div>' +
+    '<div class="tags"><span class="tag">' + city.tag + '</span><span class="tag">' + city.symbol + '</span><span class="tag">' + (testMode==='express'?'⚡极速':'🔬精确') + '</span><span class="tag">答题' + answered + '/' + totalQ + '</span></div>' +
+    '<div class="desc-box">' + city.desc.map(d=>'<div class="line">'+d+'</div>').join('') + '</div>' +
+    '<div class="egg-area"><div class="egg-icon">' + city.egg.icon + '</div><div class="egg-text">' + city.egg.text + '</div></div>' +
+    '<button class="btn-retest" onclick="retest()">🔄 再测一次</button></div>' +
+    '</div>';
+}
+
+function retest() {
+  document.getElementById('resultScreen').classList.add('screen-hidden');
+  document.getElementById('homeScreen').classList.remove('screen-hidden');
+}
+</script>
+</body>
+</html>
